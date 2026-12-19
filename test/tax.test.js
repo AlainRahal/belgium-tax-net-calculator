@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {
   calculateEmployeeOnss,
   calculateProgressiveTax,
+  compareSalaryOffers,
   estimateBelgiumNetSalary,
   estimateExtraBenefits,
   getBracketBreakdown,
+  TAX_YEAR_PRESETS,
 } from '../src/tax.js';
 
 describe('calculateEmployeeOnss', () => {
@@ -146,5 +148,31 @@ describe('estimateExtraBenefits', () => {
     assert.throws(() => estimateExtraBenefits({ mealVouchersPerMonth: -10 }), RangeError);
     assert.throws(() => estimateExtraBenefits({ netExpenseAllowance: -5 }), RangeError);
     assert.throws(() => estimateExtraBenefits({ ecoChequesAnnual: -250 }), RangeError);
+  });
+});
+
+
+describe('TAX_YEAR_PRESETS and compareSalaryOffers', () => {
+  it('exposes 2025 and 2026 presets with ascending brackets', () => {
+    assert.equal(TAX_YEAR_PRESETS[2025].taxFreeAllowance, 10910);
+    assert.equal(TAX_YEAR_PRESETS[2026].taxFreeAllowance, 11180);
+    assert.equal(TAX_YEAR_PRESETS[2026].brackets.length, 4);
+  });
+
+  it('compares two offers and reports exact net deltas', () => {
+    const cmp = compareSalaryOffers(
+      { grossMonthly: 3500, months: 13.92, municipalTaxPct: 7 },
+      { grossMonthly: 4200, months: 13.92, municipalTaxPct: 7 },
+    );
+    assert.equal(cmp.betterOffer, 'B');
+    assert.ok(cmp.deltaNetAnnual > 0);
+    assert.ok(cmp.deltaNetMonthly > 0);
+
+    const tie = compareSalaryOffers(
+      { grossMonthly: 4000, months: 12 },
+      { grossMonthly: 4000, months: 12 },
+    );
+    assert.equal(tie.betterOffer, 'tie');
+    assert.equal(tie.deltaNetAnnual, 0);
   });
 });
