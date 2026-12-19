@@ -6,6 +6,8 @@ import {
   compareSalaryOffers,
   estimateBelgiumNetSalary,
   estimateExtraBenefits,
+  formatSalaryReportCsv,
+  formatSalaryReportJson,
   getBracketBreakdown,
   TAX_YEAR_PRESETS,
 } from '../src/tax.js';
@@ -174,5 +176,18 @@ describe('TAX_YEAR_PRESETS and compareSalaryOffers', () => {
     );
     assert.equal(tie.betterOffer, 'tie');
     assert.equal(tie.deltaNetAnnual, 0);
+  });
+});
+
+
+describe('formatSalaryReportJson and formatSalaryReportCsv', () => {
+  it('exports salary report deterministically as JSON and RFC 4180 CSV', () => {
+    const report = estimateBelgiumNetSalary({ grossMonthly: 4000, months: 12 });
+    const json = JSON.parse(formatSalaryReportJson(report));
+    assert.equal(json.grossAnnual, 48000);
+
+    const csv = formatSalaryReportCsv(report);
+    assert.match(csv, /^"metric","value"\n/);
+    assert.match(csv, /"grossAnnual","48000"/);
   });
 });
