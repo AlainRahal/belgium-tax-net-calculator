@@ -287,3 +287,32 @@ export function compareSalaryOffers(offerA, offerB) {
     betterOffer,
   };
 }
+
+
+/**
+ * Formats an estimateBelgiumNetSalary() result as deterministic JSON.
+ * @param {object} report
+ * @returns {string}
+ */
+export function formatSalaryReportJson(report) {
+  if (!report || typeof report !== 'object') {
+    throw new TypeError('Valid salary report object is required');
+  }
+  return JSON.stringify(report, null, 2);
+}
+
+/**
+ * Formats an estimateBelgiumNetSalary() result as RFC 4180 CSV (metric,value_eur_or_pct).
+ * @param {object} report
+ * @returns {string}
+ */
+export function formatSalaryReportCsv(report) {
+  if (!report || typeof report !== 'object') {
+    throw new TypeError('Valid salary report object is required');
+  }
+  const rows = [
+    ['metric', 'value'],
+    ...Object.entries(report).map(([key, value]) => [key, String(value ?? '')]),
+  ];
+  return rows.map((r) => r.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+}
