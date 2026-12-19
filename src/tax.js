@@ -242,3 +242,48 @@ export function estimateBelgiumNetSalary({
     effectiveTaxRatePct,
   };
 }
+
+
+/**
+ * Educational indexed tax-year presets (Belgian federal bracket reference values).
+ */
+export const TAX_YEAR_PRESETS = Object.freeze({
+  2025: Object.freeze({
+    year: 2025,
+    taxFreeAllowance: 10910,
+    brackets: DEFAULT_BRACKETS,
+  }),
+  2026: Object.freeze({
+    year: 2026,
+    taxFreeAllowance: 11180,
+    brackets: Object.freeze([
+      { upTo: 16710, rate: 0.25 },
+      { upTo: 29500, rate: 0.4 },
+      { upTo: 51050, rate: 0.45 },
+      { upTo: Infinity, rate: 0.5 },
+    ]),
+  }),
+});
+
+/**
+ * Compares two Belgian gross-to-net salary offers side by side.
+ *
+ * @param {object} offerA
+ * @param {object} offerB
+ * @returns {{ offerA: object, offerB: object, deltaNetAnnual: number, deltaNetMonthly: number, betterOffer: 'A' | 'B' | 'tie' }}
+ */
+export function compareSalaryOffers(offerA, offerB) {
+  const resA = estimateBelgiumNetSalary(offerA);
+  const resB = estimateBelgiumNetSalary(offerB);
+  const deltaNetAnnual = round2(resB.netAnnual - resA.netAnnual);
+  const deltaNetMonthly = round2(resB.netMonthly - resA.netMonthly);
+  const betterOffer = deltaNetAnnual > 0 ? 'B' : deltaNetAnnual < 0 ? 'A' : 'tie';
+
+  return {
+    offerA: resA,
+    offerB: resB,
+    deltaNetAnnual,
+    deltaNetMonthly,
+    betterOffer,
+  };
+}
