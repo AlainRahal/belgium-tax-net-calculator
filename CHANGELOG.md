@@ -2,6 +2,12 @@
 
 All notable changes to `belgium-tax-net-calculator` are documented in this file.
 
+## [1.1.0] - 2026-12-19
+### Added
+- `TAX_YEAR_PRESETS` (`2025` and `2026` educational indexed federal brackets)
+- `compareSalaryOffers(offerA, offerB)` returning side-by-side net annual/monthly deltas and winning offer indicator
+- Unit tests covering tax-year presets and offer comparison (`15/15` passing across 7 suites)
+
 ## [1.0.0] - 2026-12-19
 ### Added
 - Core zero-dependency Belgian gross-to-net calculation engine (`src/tax.js`):
