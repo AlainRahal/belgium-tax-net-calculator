@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none';"
+    />
+    <title>Belgium Gross-to-Net Planner &amp; Tax Estimator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <p class="eyebrow">Educational Planner &bull; Offline &bull; Zero Dependencies</p>
+        <h1>Belgium Gross-to-Net Planner</h1>
+        <p class="subtitle">
+          Transparent breakdown of employee ONSS (13.07%), progressive federal brackets
+          (25%&ndash;50%), tax-free allowance, municipal surcharge, and optional non-taxable
+          benefits.
+        </p>
+      </header>
+
+      <section class="grid">
+        <form id="tax-form" class="card" novalidate>
+          <h2>Salary Inputs</h2>
+
+          <div class="presets">
+            <span class="presets-label">Quick Presets</span>
+            <div class="preset-group" role="group" aria-label="Paid months presets">
+              <button type="button" class="preset-btn" data-preset-months="12">
+                12 Months
+              </button>
+              <button type="button" class="preset-btn" data-preset-months="13.92">
+                13.92 Months (BE Standard)
+              </button>
+            </div>
+            <div class="preset-group" role="group" aria-label="Gross monthly salary presets">
+              <button type="button" class="preset-btn" data-preset-gross="3000">€3,000</button>
+              <button type="button" class="preset-btn" data-preset-gross="4000">€4,000</button>
+              <button type="button" class="preset-btn" data-preset-gross="5500">€5,500</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="grossMonthly">Gross Monthly Salary (EUR)</label>
+            <input
+              id="grossMonthly"
+              name="grossMonthly"
+              type="number"
+              min="0"
+              step="50"
+              value="3500"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="months">Paid Months per Year</label>
+            <input
+              id="months"
+              name="months"
+              type="number"
+              min="1"
+              max="24"
+              step="0.01"
+              value="12"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="municipalTaxPct">Municipal Tax Surcharge (%)</label>
+            <input
+              id="municipalTaxPct"
+              name="municipalTaxPct"
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              value="7"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="taxFreeAllowance">Tax-Free Allowance (EUR / year)</label>
+            <input
+              id="taxFreeAllowance"
+              name="taxFreeAllowance"
+              type="number"
+              min="0"
+              step="10"
+              value="10910"
+              required
+            />
+          </div>
+
+          <fieldset class="benefits-panel">
+            <legend>Optional Non-Taxable Benefits</legend>
+            <p class="panel-note">
+              Generic educational estimates added on top of cash net salary.
+            </p>
+
+            <div class="field">
+              <label for="mealVouchersPerMonth">Meal Vouchers (EUR / month)</label>
+              <input
+                id="mealVouchersPerMonth"
+                name="mealVouchersPerMonth"
+                type="number"
+                min="0"
+                step="5"
+                value="0"
+              />
+            </div>
+
+            <div class="field">
+              <label for="netExpenseAllowance">Net Expense Allowance (EUR / month)</label>
+              <input
+                id="netExpenseAllowance"
+                name="netExpenseAllowance"
+                type="number"
+                min="0"
+                step="10"
+                value="0"
+              />
+            </div>
+
+            <div class="field">
+              <label for="ecoChequesAnnual">Eco-cheques (EUR / year)</label>
+              <input
+                id="ecoChequesAnnual"
+                name="ecoChequesAnnual"
+                type="number"
+                min="0"
+                step="10"
+                value="0"
+              />
+            </div>
+          </fieldset>
+
+          <p id="error-banner" class="error hidden" role="alert"></p>
+        </form>
+
+        <section class="card" aria-live="polite">
+          <h2>Estimated Breakdown</h2>
+
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="kpi-label">Net Monthly (Cash)</span>
+              <strong id="netMonthly" class="kpi-value">€0.00</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Net Annual (Cash)</span>
+              <strong id="netAnnual" class="kpi-value">€0.00</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Effective Rate</span>
+              <strong id="effectiveTaxRatePct" class="kpi-value">0.00%</strong>
+            </div>
+          </div>
+
+          <div class="kpi-row kpi-row-total">
+            <div class="kpi kpi-highlight">
+              <span class="kpi-label">Total Effective Monthly</span>
+              <strong id="totalEffectiveMonthly" class="kpi-value">€0.00</strong>
+            </div>
+            <div class="kpi kpi-highlight">
+              <span class="kpi-label">Total Effective Annual</span>
+              <strong id="totalEffectiveAnnual" class="kpi-value">€0.00</strong>
+            </div>
+          </div>
+
+          <div class="stacked-bar-section" aria-label="Gross salary split">
+            <div class="stacked-bar-header">
+              <span>Net vs. ONSS vs. Tax</span>
+            </div>
+            <svg
+              class="stacked-bar"
+              viewBox="0 0 100 10"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Stacked bar showing Net, ONSS, and Tax shares of gross annual salary"
+            >
+              <rect id="bar-net" class="bar-segment bar-net" x="0" y="0" width="0" height="10" />
+              <rect id="bar-onss" class="bar-segment bar-onss" x="0" y="0" width="0" height="10" />
+              <rect id="bar-tax" class="bar-segment bar-tax" x="0" y="0" width="0" height="10" />
+            </svg>
+            <div class="stacked-bar-legend">
+              <span class="legend-item">
+                <span class="legend-dot dot-net" aria-hidden="true"></span>
+                Net <strong id="legend-net">0.0%</strong>
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot dot-onss" aria-hidden="true"></span>
+                ONSS <strong id="legend-onss">0.0%</strong>
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot dot-tax" aria-hidden="true"></span>
+                Tax <strong id="legend-tax">0.0%</strong>
+              </span>
+            </div>
+          </div>
+
+          <table class="breakdown-table">
+            <tbody>
+              <tr>
+                <th>Gross Annual</th>
+                <td id="grossAnnual">€0.00</td>
+              </tr>
+              <tr>
+                <th>Employee ONSS (13.07%)</th>
+                <td id="employeeOnss">€0.00</td>
+              </tr>
+              <tr>
+                <th>Taxable Base</th>
+                <td id="taxableBase">€0.00</td>
+              </tr>
+              <tr>
+                <th>Federal Tax</th>
+                <td id="federalTax">€0.00</td>
+              </tr>
+              <tr>
+                <th>Tax-Free Allowance Credit</th>
+                <td id="taxCredit">€0.00</td>
+              </tr>
+              <tr>
+                <th>Net Federal Tax</th>
+                <td id="netFederalTax">€0.00</td>
+              </tr>
+              <tr>
+                <th>Municipal Tax</th>
+                <td id="municipalTax">€0.00</td>
+              </tr>
+              <tr class="summary-row">
+                <th>Net Annual (Cash)</th>
+                <td id="netAnnualTable">€0.00</td>
+              </tr>
+              <tr>
+                <th>Extra Non-Taxable Benefits (Annual)</th>
+                <td id="annualExtraNet">€0.00</td>
+              </tr>
+              <tr class="summary-row total-row">
+                <th>Total Effective Annual</th>
+                <td id="totalEffectiveAnnualTable">€0.00</td>
+              </tr>
+              <tr class="summary-row">
+                <th>Effective Tax Rate</th>
+                <td id="effectiveTaxRatePctTable">0.00%</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+
+      <section class="card bracket-card" aria-live="polite">
+        <div class="bracket-header">
+          <h2>Progressive Federal Tax Brackets</h2>
+          <p class="bracket-subtitle">
+            Slice-by-slice breakdown of taxable base across Belgian marginal rates (before
+            tax-free allowance credit).
+          </p>
+        </div>
+        <div class="table-scroll">
+          <table class="bracket-table">
+            <thead>
+              <tr>
+                <th scope="col">Bracket Range</th>
+                <th scope="col" class="num-col">Rate</th>
+                <th scope="col" class="num-col">Taxable Slice</th>
+                <th scope="col" class="num-col">Tax Amount</th>
+              </tr>
+            </thead>
+            <tbody id="bracket-rows"></tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="2">Total Gross Federal Tax</th>
+                <td id="bracket-total-slice" class="num-col">€0.00</td>
+                <td id="bracket-total-tax" class="num-col">€0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <footer class="disclaimer">
+        <strong>Disclaimer:</strong> This tool is an educational estimator only and is not
+        formal Belgian tax, payroll, or legal advice. Real payslips also depend on work
+        bonus, special social security contributions, marital status, dependents, and
+        professional expenses. Extra benefit values are generic illustrative estimates.
+      </footer>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
