@@ -1,0 +1,29 @@
+{
+  "name": "belgium-tax-net-calculator",
+  "version": "1.0.0",
+  "description": "Zero-dependency educational Belgian net salary and progressive income tax estimator with CLI and offline web dashboard.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Alain Rahal",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "belgium-tax": "./src/cli.js"
+  },
+  "exports": {
+    ".": "./src/tax.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "belgium",
+    "salary",
+    "tax",
+    "onss",
+    "calculator",
+    "esm"
+  ]
+}
