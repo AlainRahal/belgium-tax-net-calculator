@@ -1,6 +1,8 @@
 import {
   estimateBelgiumNetSalary,
   estimateExtraBenefits,
+  formatSalaryReportCsv,
+  formatSalaryReportJson,
   getBracketBreakdown,
 } from '../src/tax.js';
 
@@ -216,3 +218,41 @@ form.addEventListener('submit', (event) => {
 });
 
 render();
+
+
+function downloadTextFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+const exportJsonBtn = document.getElementById('export-json-btn');
+const exportCsvBtn = document.getElementById('export-csv-btn');
+
+if (exportJsonBtn) {
+  exportJsonBtn.addEventListener('click', () => {
+    const report = estimateBelgiumNetSalary({
+      grossMonthly: Number(fields.grossMonthly.value),
+      months: Number(fields.months.value),
+      municipalTaxPct: Number(fields.municipalTaxPct.value),
+      taxFreeAllowance: Number(fields.taxFreeAllowance.value),
+    });
+    downloadTextFile('belgium-salary-report.json', formatSalaryReportJson(report), 'application/json');
+  });
+}
+
+if (exportCsvBtn) {
+  exportCsvBtn.addEventListener('click', () => {
+    const report = estimateBelgiumNetSalary({
+      grossMonthly: Number(fields.grossMonthly.value),
+      months: Number(fields.months.value),
+      municipalTaxPct: Number(fields.municipalTaxPct.value),
+      taxFreeAllowance: Number(fields.taxFreeAllowance.value),
+    });
+    downloadTextFile('belgium-salary-report.csv', formatSalaryReportCsv(report), 'text/csv;charset=utf-8');
+  });
+}
